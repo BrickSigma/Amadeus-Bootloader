@@ -15,7 +15,7 @@ OBJCOPY := $(CROSS_COMPILER)objcopy
 ARCH := x86
 
 INCLUDE_FLAGS := 
-CFLAGS := -std=gnu99 -ffreestanding -nostdlib -Wall -Wextra -mgeneral-regs-only
+CFLAGS := -std=gnu99 -ffreestanding -nostdlib -Wall -Wextra -mgeneral-regs-only -D__32BIT
 LDFLAGS := -nostdlib
 
 PREFIX ?= build

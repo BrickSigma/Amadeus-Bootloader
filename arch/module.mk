@@ -12,4 +12,4 @@ $(error $(ARCH) is not supported! Only x86 or x86_64 architectures are supported
 endif
 endif
 
-include $(CURRENT_DIR)/$(SUBDIRS)/module.mk
+include $(patsubst %,$(CURRENT_DIR)/%/module.mk,$(SUBDIRS))

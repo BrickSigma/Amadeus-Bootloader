@@ -22,8 +22,6 @@ stage2_OBJS := $(ALL_OBJS)
 
 # Main BIOS entrypoint of the second stage bootloader
 entrypoint: second_stage cd_mbr
-	@echo "Second stage built and waiting to make the final ISO image"
-
 
 second_stage: $(stage2_OBJS) \
 				$(stage2_DIR)/second_stage.ld \

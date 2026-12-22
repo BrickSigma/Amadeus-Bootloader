@@ -20,10 +20,13 @@ clean:
 	-@$(RM) -rf $(PREFIX)/
 
 run: all
-	qemu-system-i386 -cdrom $(OUTPUT_IMG) -d int
+	qemu-system-x86_64 -cdrom $(OUTPUT_IMG) # -d int
 
 run_disk: all
-	qemu-system-i386 -drive format=raw,file=$(OUTPUT_IMG) -d int
+	qemu-system-x86_64 -drive format=raw,file=$(OUTPUT_IMG)
+
+run_uefi: all
+	qemu-system-x86_64 -bios /usr/share/edk2/ovmf/OVMF_CODE.fd -cdrom $(OUTPUT_IMG)
 
 else
 

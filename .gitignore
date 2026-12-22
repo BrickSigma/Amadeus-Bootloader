@@ -8,6 +8,7 @@
 *.dll
 *.elf
 *.d
+*.EFI
 
 *.py
 .vscode
