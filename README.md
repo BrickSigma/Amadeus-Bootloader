@@ -13,37 +13,38 @@ Amadeus is a custom bootloader (currently in development) designed to be complia
 ## Building and Running
 Before building, you'll need to setup a cross-compiler to build the project. The project uses a **x86_64-elf** toolchain, and I have created a separate repository with a BASH script to build the toolchain automatically, which you can find [here](https://github.com/BrickSigma/SteinerOS-toolchain) and use it to setup the cross-compiler. Once you've compiled the cross-compiler, make sure to add the `opt/cross/bin` folder to your environment PATH.
 
-The project uses [CMake](https://cmake.org) as it's build system over the standard UNIX Makefile used in most OSDev projects. I've setup a CMake presets file ([CMakePresets.json](CMakePresets.json)) to make the build process easier. To build the project, simply run the following in your terminal emulator:
+You will also need the Mingw cross-compiler to build the UEFI application version of the bootloader (both the i686 and x86_64 cross compilers).
+
+To build the project, simply run the following in your terminal emulator:
 
 ```bash
-cmake --preset bios-debug  # or use bios-release for a release build
-cmake --build build
+make
 ```
 
 There is also a `run` target added in the build process to quickly launch the bootloader ISO in QEMU:
 
 ```bash
-cmake --build build --target run
+make run        # Simulate running the ISO from a CDROM
+make run_disk   # Simulate running the ISO from a USB
+make run_uefi   # Simulate running the UEFI version of the bootloader
 ```
 
 If you need to clean the build folder, simply run:
 
 ```bash
-cmake --build build --target clean
+make clean
 ```
-
-> [!NOTE]  
-> **Why use CMake?**  
-> This is mostly a personal preference, however I like how CMake builds projects *out-of-source*, meaning the built binaries (like `.o`, `.a`, `.bin` files and more) aren't saved in the source code directories but instead a separate folder, like `build`. This makes it easier to navigate the code base when constantly recompiling the project as I don't have to check if a file is a build artifact or not, and I don't need to constantly run `make clean` to view the source code clearly again. You can read more on the topic of CMake for OSDev on the [OSDev Wiki](https://wiki.osdev.org/CMake_Build_System).
 
 ## Project Roadmap
 Below is a rough outline of the roadmap I'm following for now:
 
 - [x] Setup a first and second stage bootloader,
 - [x] Setup protected mode (GDT, IDT, A20 line, etc...),
+- [x] Create a UEFI entrypoint
 - [ ] Create some simple drivers (disk, PIC, VGA, etc...),
-- [ ] Build an ELF file parser to load and jump to a kernel image
-- [ ] Port the BIOS code to UEFI
+- [ ] Build a parser to read files from the ISO 9660 PVD
+- [ ] Build a parser to read the multiboot header of a kernel
+- [ ] Figure out how to load and relocate the kernel appropriately
 
 ## Documentation
 The project documentation can be found within the [docs](docs/) folder. It is structured to match the folder layout of the source code, detailing the boot sequence, order of folders a new user can use to navigate the project, and further details about the roadmap and features being worked on.
@@ -61,6 +62,7 @@ One of the most important parts about OS Dev is finding the right resources and 
 - [Intel 8086 ISA](https://www.eng.auburn.edu/~sylee/ee2220/8086_instruction_set.html) - Full instruction set for the Intel 8086 assembly language.
 - [Ralph Brown's interrupt list](https://web.archive.org/web/20260326152440/https://www.ctyme.com/intr/int.htm) - a listing of all available BIOS interrupt functions for several PCs.
 - [IBM PS2 and PC BIOS Interface Technical Reference (April 1987)](https://archive.org/details/bitsavers_ibmpcps2PSTechnicalReferenceApr87_5816663/page/n1/mode/2up) - a more detailed guide by IBM on the BIOS functions, which mostly helped with understanding the memory layout of the BIOS video modes.
+- [UEFI Specification](https://uefi.org/specs/UEFI/2.11/index.html) - the official documentation for developing UEFI application.
 
 ## AI Usage Disclaimer
 > [!IMPORTANT]  
