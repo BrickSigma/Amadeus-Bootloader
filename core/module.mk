@@ -25,7 +25,7 @@ bootloader: $(bootloader_OBJS) \
 			interrupts \
 			bios_interface \
 			disk_driver \
-			vga_driver
+			console_driver
 	$(AR) rcs $(bootloader_LIB) $(bootloader_OBJS)
 
 -include $(ALL_OBJS:.o=.d)

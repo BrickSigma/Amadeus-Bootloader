@@ -1,7 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "vga.h"
+#include "console.h"
 #include "disk.h"
 #include "bios_interface.h"
 #include "interrupts.h"

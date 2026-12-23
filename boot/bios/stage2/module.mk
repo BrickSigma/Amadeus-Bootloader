@@ -30,7 +30,7 @@ second_stage: $(stage2_OBJS) \
 				interrupts \
 				bootloader \
 				asm \
-				vga_driver \
+				console_driver \
 				disk_driver
 
 	$(CC) $(stage2_OBJS) $(LDFLAGS) -T$(stage2_DIR)/second_stage.ld -o $(stage2_BINARY_DIR)/SecondStageBootloader.elf \
@@ -39,7 +39,7 @@ second_stage: $(stage2_OBJS) \
 			$(bios_utils_LIB) \
 			$(interrupts_LIB) \
 			$(bootloader_LIB) \
-			$(vga_driver_LIB) \
+			$(console_driver_LIB) \
 			$(disk_driver_LIB) \
 			-Wl,--end-group
 

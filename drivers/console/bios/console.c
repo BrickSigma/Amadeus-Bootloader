@@ -1,7 +1,7 @@
 /**
- * VGA driver source code for BIOS text mode
+ * Console driver source code for BIOS text mode
  */
-#include "vga.h"
+#include "console.h"
 
 #include <stdint.h>
 #include <stddef.h>
