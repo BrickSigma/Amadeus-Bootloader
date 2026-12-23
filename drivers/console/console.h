@@ -39,6 +39,14 @@ typedef enum Console_ColorAttribute
     BRIGHT_WHITE,
 } Console_ColorAttribute;
 
+/**
+ * Initialize the console so that it is ready to output to the screen and also clears the screen.
+ * 
+ * This is needed only on UEFI systems as BIOS can rely on the text mode VGA framebuffer.
+ * It initializes the GOP on UEFI to output 80x25 grid of characters, similar to BIOS for simplicity.
+ */
+void Console_Init();
+
 // Set the cursor position
 void Console_SetCursor(Console_Cursor cursor);
 

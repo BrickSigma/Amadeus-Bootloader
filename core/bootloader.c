@@ -1,35 +1,19 @@
-#include <stddef.h>
-#include <stdint.h>
+#include "bootloader.h"
 
 #include "console.h"
 #include "disk.h"
-#include "bios_interface.h"
-#include "interrupts.h"
-#include "pic.h"
 
-typedef struct __attribute__((packed)) BootloaderArgs
-{
-    uint8_t boot_drive;
-    uint16_t bytes_per_sector;
-} BootloaderArgs;
-
-/**
- * Entrypoint to the bootloader C code
- */
 void bootloader_main(BootloaderArgs *args, void *ret)
 {
     (void)ret;
 
     uint8_t drive_number = args->boot_drive;
 
-    // Initialize the IDT before anything else
-    disable_interrupts();
-    PIC_remap(0x20, 0x28);
-    PIC_disable(); // Disable all PIC interrupts for now
-    idt_init();
-    enable_interrupts();
+    // Initialize the CPU properly
+    Bootloader_InitSystem();
 
-    Console_ClearScreen();
+    // Initialize the console to enable printing to the screen
+    Console_Init();
 
     const char *PM_MSG = "Protected mode enabled and running in C!\n";
     Console_Print(PM_MSG);
@@ -43,6 +27,8 @@ void bootloader_main(BootloaderArgs *args, void *ret)
     Console_Printf("%p\nStatus: %d\n", value, status);
 
     Console_Print("BIOS Call Worked!\n");
+
+    while (1);
 
     return;
 }

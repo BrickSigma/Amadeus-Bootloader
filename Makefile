@@ -4,7 +4,7 @@ export PREFIX ?= build
 OUTPUT_IMG := $(PREFIX)/Amadeus.iso
 
 ifeq ($(TARGET),)
-.PHONY: all clean run
+.PHONY: all clean run run_disk run_uefi run_uefi_disk
 
 all:
 # Build each target first
@@ -27,6 +27,9 @@ run_disk: all
 
 run_uefi: all
 	qemu-system-x86_64 -bios /usr/share/edk2/ovmf/OVMF_CODE.fd -cdrom $(OUTPUT_IMG)
+
+run_uefi_disk: all
+	qemu-system-x86_64 -bios /usr/share/edk2/ovmf/OVMF_CODE.fd -drive format=raw,file=$(OUTPUT_IMG)
 
 else
 

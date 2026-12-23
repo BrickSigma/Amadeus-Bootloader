@@ -2,6 +2,12 @@
 ASM_SRCS := 
 C_SRCS := bootloader.c
 
+ifeq ($(FIRMWARE),bios)
+C_SRCS += bios/system.c
+else
+C_SRCS += uefi/system.c
+endif
+
 # No need to edit the block below
 # ===============================
 bootloader_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
@@ -16,6 +22,8 @@ ALL_OBJS := $(ASM_OBJS) $(C_OBJS)
 # ===============================
 
 bootloader_OBJS := $(ALL_OBJS)
+
+INCLUDE_FLAGS += -I$(bootloader_DIR)
 
 bootloader_LIB := $(bootloader_BINARY_DIR)/libbootloader.a
 

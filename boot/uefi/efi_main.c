@@ -18,7 +18,7 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
 
     /**
      * Locate the ConOut handle and interface that is linked directly to the GOP.
-     * 
+     *
      * I had to do this since some firmwares (like my old Acer) map ConOut to the serial
      * interface instead of the GOP. This is only a temporary fix, I'll later migrate to
      * using a bitmap font in the GOP directly.
@@ -42,14 +42,50 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
         BS->FreePool(handles);
     }
 
-    /* Say hi */
-    Status = ST->ConOut->OutputString(ST->ConOut, L"Hello World\r\n"); // EFI Applications use Unicode and CRLF, a la Windows
-
 #ifdef __32BIT
     ST->ConOut->OutputString(ST->ConOut, L"Running 32-bit UEFI!\r\n");
 #else
     ST->ConOut->OutputString(ST->ConOut, L"Running 64-bit UEFI!\r\n");
 #endif
+
+    /**
+     * The first part in the UEFI entrypoint is to identify the block device that was used to boot the image
+     * and get the block size which both need to be passed into the bootloader_main function.
+     */
+
+    // Load the image protocol/interface for the loaded image
+    EFI_GUID LoadedImageGuid = EFI_LOADED_IMAGE_PROTOCOL_GUID;
+    EFI_LOADED_IMAGE_PROTOCOL *LoadedImage = NULL;
+    Status = BS->HandleProtocol(ImageHandle, &LoadedImageGuid, (void **)&LoadedImage);
+    if (EFI_ERROR(Status))
+    {
+        ST->ConOut->OutputString(ST->ConOut, L"Could not load the image protocol!\r\n");
+        return Status;
+    }
+
+    // Now find the block I/O protocol
+    EFI_GUID BlockIOGuid = EFI_BLOCK_IO_PROTOCOL_GUID;
+    EFI_BLOCK_IO_PROTOCOL *BlockIO = NULL;
+    Status = BS->HandleProtocol(LoadedImage->DeviceHandle, &BlockIOGuid, (void **)&BlockIO);
+    if (EFI_ERROR(Status))
+    {
+        ST->ConOut->OutputString(ST->ConOut, L"Could not load the block I/O protocol!\r\n");
+        return Status;
+    }
+
+    UINT32 BlockSize = BlockIO->Media->BlockSize;
+    if (BlockSize == 2048)
+    {
+        ST->ConOut->OutputString(ST->ConOut, L"Running from a CD\r\n");
+    }
+    else if (BlockSize == 512)
+    {
+        ST->ConOut->OutputString(ST->ConOut, L"Running from a HDD\r\n");
+    }
+    else
+    {
+        ST->ConOut->OutputString(ST->ConOut, L"Can't tell what disk is being used...\r\n");
+    }
 
     /* Now wait for a keystroke before continuing, otherwise your
        message will flash off the screen before you see it.

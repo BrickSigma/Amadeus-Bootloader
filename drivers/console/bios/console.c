@@ -20,6 +20,12 @@ static Console_Cursor _cursor = {0, 0};
 // Current text mode color attribute used when printing to the screen
 static uint8_t VGA_COLOR_ATTRIBUTE = 0x07;
 
+void Console_Init()
+{
+    // No need for further initialization as BIOS has text mode setup in the stage2 bootloader
+    Console_ClearScreen();
+}
+
 void Console_SetCursor(Console_Cursor cursor)
 {
     _cursor = cursor;

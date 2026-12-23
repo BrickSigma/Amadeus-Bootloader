@@ -5,7 +5,7 @@ C_SRCS :=
 ifeq ($(FIRMWARE),bios)
 C_SRCS += bios/console.c
 else
-$(warning UEFI console driver not implemented yet!)
+C_SRCS += uefi/console.c
 endif
 
 # No need to edit the block below
