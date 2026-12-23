@@ -1,9 +1,11 @@
 # Specify all source files here
 ASM_SRCS := 
 C_SRCS := 
+console_DEPS := 
 
 ifeq ($(FIRMWARE),bios)
 C_SRCS += bios/console.c
+console_DEPS += bios_interface
 else
 C_SRCS += uefi/console.c
 endif
@@ -27,7 +29,7 @@ console_driver_LIB := $(console_BINARY_DIR)/libconsole_driver.a
 
 INCLUDE_FLAGS += -I$(console_DIR)
 
-console_driver: $(console_OBJS) bios_interface
+console_driver: $(console_OBJS) $(console_DEPS)
 	$(AR) rcs $(console_driver_LIB) $(console_OBJS)
 
 -include $(ALL_OBJS:.o=.d)

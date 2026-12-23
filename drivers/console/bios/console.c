@@ -18,11 +18,12 @@ static void *const VGA_FRAMEBUFFER = (void *)0xb8000;
 static Console_Cursor _cursor = {0, 0};
 
 // Current text mode color attribute used when printing to the screen
-static uint8_t VGA_COLOR_ATTRIBUTE = 0x07;
+static uint8_t CURRENT_COLOR_ATTRIBUTE = 0x07;
 
-void Console_Init()
+void Console_Init(BootloaderArgs *args)
 {
-    // No need for further initialization as BIOS has text mode setup in the stage2 bootloader
+    // Reset the color attribute
+    CURRENT_COLOR_ATTRIBUTE = 0x07;
     Console_ClearScreen();
 }
 
@@ -38,18 +39,18 @@ Console_Cursor Console_GetCursor(void)
 
 void Console_SetColorAttributes(Console_ColorAttribute fg, Console_ColorAttribute bg)
 {
-    VGA_COLOR_ATTRIBUTE = (((uint8_t)bg) << 4) | (uint8_t)fg;
+    CURRENT_COLOR_ATTRIBUTE = (((uint8_t)bg) << 4) | (uint8_t)fg;
 }
 
 uint8_t Console_GetColorAttributes(void)
 {
-    return VGA_COLOR_ATTRIBUTE;
+    return CURRENT_COLOR_ATTRIBUTE;
 }
 
 void Console_ClearScreen(void)
 {
     // Text-attribute pair representing a space character
-    uint16_t text_attr = ((uint16_t)VGA_COLOR_ATTRIBUTE << 8) | (uint16_t)' ';
+    uint16_t text_attr = ((uint16_t)CURRENT_COLOR_ATTRIBUTE << 8) | (uint16_t)' ';
 
     for (int i = 0; i < SCREEN_WIDTH * SCREEN_HEIGHT; i++)
     {
@@ -92,7 +93,7 @@ void Console_PutChar(const char c)
         return;
     }
 
-    uint16_t text_attr = ((uint16_t)VGA_COLOR_ATTRIBUTE << 8) | (uint16_t)c;
+    uint16_t text_attr = ((uint16_t)CURRENT_COLOR_ATTRIBUTE << 8) | (uint16_t)c;
     ((uint16_t *)VGA_FRAMEBUFFER)[_cursor.row * SCREEN_WIDTH + _cursor.col] = text_attr;
 
     // Update the cursor

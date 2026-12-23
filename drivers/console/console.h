@@ -5,6 +5,8 @@
 #ifndef __CONSOLE_H
 #define __CONSOLE_H
 
+#include "bootloader.h"
+
 #include <stdint.h>
 
 /**
@@ -45,7 +47,7 @@ typedef enum Console_ColorAttribute
  * This is needed only on UEFI systems as BIOS can rely on the text mode VGA framebuffer.
  * It initializes the GOP on UEFI to output 80x25 grid of characters, similar to BIOS for simplicity.
  */
-void Console_Init();
+void Console_Init(BootloaderArgs *args);
 
 // Set the cursor position
 void Console_SetCursor(Console_Cursor cursor);

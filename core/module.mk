@@ -2,8 +2,11 @@
 ASM_SRCS := 
 C_SRCS := bootloader.c
 
+bootloader_DEPS := console_driver disk_driver
+
 ifeq ($(FIRMWARE),bios)
 C_SRCS += bios/system.c
+bootloader_DEPS += interrupts bios_interface
 else
 C_SRCS += uefi/system.c
 endif
@@ -29,11 +32,7 @@ bootloader_LIB := $(bootloader_BINARY_DIR)/libbootloader.a
 
 # Main targets defined here:
 
-bootloader: $(bootloader_OBJS) \
-			interrupts \
-			bios_interface \
-			disk_driver \
-			console_driver
+bootloader: $(bootloader_OBJS) $(bootloader_DEPS)
 	$(AR) rcs $(bootloader_LIB) $(bootloader_OBJS)
 
 -include $(ALL_OBJS:.o=.d)

@@ -1,6 +1,8 @@
 #include <efi.h>
 #include <efilib.h>
 
+#include "bootloader.h"
+
 EFI_STATUS
 EFIAPI
 efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
@@ -86,6 +88,21 @@ efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable)
     {
         ST->ConOut->OutputString(ST->ConOut, L"Can't tell what disk is being used...\r\n");
     }
+
+    UEFIBootloaderArgs uefi_args;
+    uefi_args.ImageHandle = ImageHandle;
+    uefi_args.SystemTable = SystemTable;
+    uefi_args.BlockIOProtocol = BlockIO;
+    
+    BootloaderArgs args;
+    args.boot_drive = 0;
+    args.bytes_per_sector = BlockSize;
+    args.uefi = &uefi_args;
+
+    // Call the main bootloader
+    bootloader_main(&args, NULL);
+
+    ST->ConOut->OutputString(ST->ConOut, L"Exited from bootloader_main\r\n");
 
     /* Now wait for a keystroke before continuing, otherwise your
        message will flash off the screen before you see it.

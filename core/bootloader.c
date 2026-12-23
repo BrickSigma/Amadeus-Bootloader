@@ -13,9 +13,9 @@ void bootloader_main(BootloaderArgs *args, void *ret)
     Bootloader_InitSystem();
 
     // Initialize the console to enable printing to the screen
-    Console_Init();
+    Console_Init(args);
 
-    const char *PM_MSG = "Protected mode enabled and running in C!\n";
+    const char *PM_MSG = "bootloader_main running\n";
     Console_Print(PM_MSG);
     Console_Printf("Boot drive number: %p\nBytes per sector: %d\n", (int)args->boot_drive, (int)args->bytes_per_sector);
 
@@ -25,10 +25,6 @@ void bootloader_main(BootloaderArgs *args, void *ret)
 
     int value = *(int *)(0x7d000 + 508);
     Console_Printf("%p\nStatus: %d\n", value, status);
-
-    Console_Print("BIOS Call Worked!\n");
-
-    while (1);
 
     return;
 }
