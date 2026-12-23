@@ -62,6 +62,9 @@ void Console_ScrollScreen(void)
     Console_Cursor current_cursor = Console_GetCursor();
     Console_SetCursor((Console_Cursor){.row = SCREEN_HEIGHT - 1, .col = 0});
     ConOut->OutputString(ConOut, L"\r\n");
+    current_cursor.row--;
+    if (current_cursor.row < 0)
+        current_cursor.row = 0;
     Console_SetCursor(current_cursor);
 }
 
