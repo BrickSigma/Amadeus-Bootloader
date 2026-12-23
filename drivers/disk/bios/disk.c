@@ -14,14 +14,21 @@ typedef struct __attribute__((packed)) DiskPacket
     uint32_t lba_high;     // LBA high address
 } DiskPacket;
 
-uint8_t load_lba_sector(
+uint64_t load_lba_sectors(
     uint16_t read_sectors,
-    uint16_t offset,
-    uint16_t segment,
-    uint32_t lba_high,
-    uint32_t lba_low,
-    uint8_t drive_number)
+    void *buffer,
+    uint64_t lba,
+    BootloaderArgs *args)
 {
+    uint32_t drive_number = args->boot_drive;
+
+    uint64_t ptr = (uint64_t)buffer;
+    uint16_t segment = (uint16_t)((ptr >> 4) & 0xffff);
+    uint16_t offset = (uint16_t)(ptr & 0xf);
+
+    uint32_t lba_low = (uint32_t)(lba & 0xffffffff);
+    uint32_t lba_high = (uint32_t)((lba >> 32) & 0xffffffff);
+
     DiskPacket dp = {
         .packet_size = 0x10,
         .reserved = 0,
@@ -29,8 +36,7 @@ uint8_t load_lba_sector(
         .offset = offset,
         .segment = segment,
         .lba_low = lba_low,
-        .lba_high = lba_high
-    };
+        .lba_high = lba_high};
 
     Registers r;
     r.eax = 0x4200;
@@ -44,7 +50,9 @@ uint8_t load_lba_sector(
 
     r = *call_bios_int(0x13, &r);
 
-    if ((r.eflags & 0b1)) {
+    if ((r.eflags & 0b1))
+    {
+        // The error code is usually in the AH register
         return (r.eax & 0xff00) >> 8;
     }
 

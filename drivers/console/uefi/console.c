@@ -4,7 +4,6 @@
 #include "console.h"
 
 #include <efi.h>
-#include <efilib.h>
 
 #include <stdint.h>
 #include <stddef.h>
