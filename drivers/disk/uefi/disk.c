@@ -1,19 +1,23 @@
 #include "disk.h"
 
-uint8_t load_lba_sector(
+#include <efi.h>
+
+uint64_t load_lba_sectors(
     uint16_t read_sectors,
-    uint16_t offset,
-    uint16_t segment,
-    uint32_t lba_high,
-    uint32_t lba_low,
-    uint8_t drive_number)
+    void *buffer,
+    uint64_t lba,
+    BootloaderArgs *args)
 {
-    // TODO: implement disk driver for UEFI
-    (void)read_sectors;
-    (void)offset;
-    (void)segment;
-    (void)lba_high;
-    (void)lba_low;
-    (void)drive_number;
-    return 0;
+    UINTN buffer_size = read_sectors * args->bytes_per_sector;
+    EFI_BLOCK_IO_PROTOCOL *block_io = args->uefi->BlockIOProtocol;
+    
+    EFI_STATUS status = block_io->ReadBlocks(
+        block_io,
+        block_io->Media->MediaId,
+        lba,
+        buffer_size,
+        buffer
+    );
+
+    return status;
 }

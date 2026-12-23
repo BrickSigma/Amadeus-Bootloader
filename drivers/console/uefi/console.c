@@ -4,13 +4,12 @@
 #include "console.h"
 
 #include <efi.h>
-#include <efilib.h>
 
 #include <stdint.h>
 #include <stddef.h>
 #include <stdarg.h>
 
-static const int SCREEN_WIDTH = 80;
+// static const int SCREEN_WIDTH = 80;
 static const int SCREEN_HEIGHT = 25;
 
 // Current color attribute used when printing to the screen
@@ -63,6 +62,9 @@ void Console_ScrollScreen(void)
     Console_Cursor current_cursor = Console_GetCursor();
     Console_SetCursor((Console_Cursor){.row = SCREEN_HEIGHT - 1, .col = 0});
     ConOut->OutputString(ConOut, L"\r\n");
+    current_cursor.row--;
+    if (current_cursor.row < 0)
+        current_cursor.row = 0;
     Console_SetCursor(current_cursor);
 }
 
@@ -131,7 +133,7 @@ void Console_PrintPointer(void *ptr)
     Console_Print("0x");
     for (int8_t i = 7; i >= 0; i--)
     {
-        uint32_t value = (uint32_t)ptr;
+        uintptr_t value = (uintptr_t)ptr;
         value >>= i * 4;
         value &= 0xf;
         Console_PutChar(HEX_CHARS[value]);

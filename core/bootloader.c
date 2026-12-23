@@ -7,8 +7,6 @@ void bootloader_main(BootloaderArgs *args, void *ret)
 {
     (void)ret;
 
-    uint8_t drive_number = args->boot_drive;
-
     // Initialize the CPU properly
     Bootloader_InitSystem();
 
@@ -17,13 +15,15 @@ void bootloader_main(BootloaderArgs *args, void *ret)
 
     const char *PM_MSG = "bootloader_main running\n";
     Console_Print(PM_MSG);
-    Console_Printf("Boot drive number: %p\nBytes per sector: %d\n", (int)args->boot_drive, (int)args->bytes_per_sector);
+    Console_Printf("Bytes per sector: %d\n\n", (int)args->bytes_per_sector);
 
     Console_Print("Loading LBA 0 and checking if it works...\n");
 
-    int status = load_lba_sector(1, 0, 0x7d00, 0, 0, drive_number);
+    // Load the sector into the buffer defined below
+    uint8_t disk_buffer[2048];
+    int status = load_lba_sectors(1, disk_buffer, 0, args);
 
-    int value = *(int *)(0x7d000 + 508);
+    int value = *(int *)(disk_buffer + 508);
     Console_Printf("%p\nStatus: %d\n", value, status);
 
     return;

@@ -22,6 +22,7 @@ static uint8_t CURRENT_COLOR_ATTRIBUTE = 0x07;
 
 void Console_Init(BootloaderArgs *args)
 {
+    (void)args;
     // Reset the color attribute
     CURRENT_COLOR_ATTRIBUTE = 0x07;
     Console_ClearScreen();
@@ -71,12 +72,10 @@ void Console_ScrollScreen(void)
 
     // Also move the cursor up one row
     _cursor.row--;
+    _cursor.col = 0;
     // In case the cursor goes outside of the screen, move it back to (0, 0)
     if (_cursor.row < 0)
-    {
         _cursor.row = 0;
-        _cursor.col = 0;
-    }
 }
 
 void Console_PutChar(const char c)
