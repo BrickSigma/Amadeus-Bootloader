@@ -22,7 +22,7 @@ uint64_t load_lba_sectors(
 {
     uint32_t drive_number = args->boot_drive;
 
-    uint64_t ptr = (uint64_t)buffer;
+    uintptr_t ptr = (uintptr_t)buffer;
     uint16_t segment = (uint16_t)((ptr >> 4) & 0xffff);
     uint16_t offset = (uint16_t)(ptr & 0xf);
 

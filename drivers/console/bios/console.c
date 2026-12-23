@@ -22,6 +22,7 @@ static uint8_t CURRENT_COLOR_ATTRIBUTE = 0x07;
 
 void Console_Init(BootloaderArgs *args)
 {
+    (void)args;
     // Reset the color attribute
     CURRENT_COLOR_ATTRIBUTE = 0x07;
     Console_ClearScreen();
