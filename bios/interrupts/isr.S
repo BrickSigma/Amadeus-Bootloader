@@ -87,7 +87,7 @@ isr_stub_table:
     .int isr_pic_default_handler        // INT 14 (Primary ATA hard disk)
     .int isr_pic_default_handler        // INT 15 (Secondary ATA hard disk)
 
-.extern VGA_Printf
+.extern Console_Printf
 
 keyboard_handler:
     pushal
@@ -100,7 +100,7 @@ keyboard_handler:
     pushl %eax
     movl $KB_MSG, %eax
     pushl %eax
-    call VGA_Printf
+    call Console_Printf
     addl $16, %esp
 
     mov $0x20, %al  # Send the EOI (End of Interrupt signal) for the master controller

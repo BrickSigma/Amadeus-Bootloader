@@ -1,25 +1,25 @@
 /**
- * VGA driver header for BIOS text mode.
+ * Cosnole driver header
  */
 
-#ifndef __VGA_H
-#define __VGA_H
+#ifndef __CONSOLE_H
+#define __CONSOLE_H
 
 #include <stdint.h>
 
 /**
- * Struct representing the VGA cursor's position
+ * Struct representing the console's cursor position
  */
-typedef struct __attribute__((packed)) VGA_Cursor
+typedef struct __attribute__((packed)) Console_Cursor
 {
     int row;
     int col;
-} VGA_Cursor;
+} Console_Cursor;
 
 /**
- * VGA text mode color attributes
+ * Console color attributes
  */
-typedef enum VGA_Attribute
+typedef enum Console_ColorAttribute
 {
     BLACK,
     BLUE,
@@ -37,39 +37,43 @@ typedef enum VGA_Attribute
     BRIGHT_MAGENTA,
     YELLOW,
     BRIGHT_WHITE,
-} VGA_Attribute;
+} Console_ColorAttribute;
 
 // Set the cursor position
-void VGA_SetCursor(VGA_Cursor cursor);
+void Console_SetCursor(Console_Cursor cursor);
 
 // Get the current cursor position
-VGA_Cursor VGA_GetCursor(void);
+Console_Cursor Console_GetCursor(void);
 
 // Set the foreground and background color attributes
-void VGA_SetColorAttributes(VGA_Attribute fg, VGA_Attribute bg);
+void Console_SetColorAttributes(Console_ColorAttribute fg, Console_ColorAttribute bg);
 
-// Get the color attribute byte used for VGA output
-uint8_t VGA_GetColorAttributes(void);
+/**
+ * Get the color attribute byte used for console output.
+ * 
+ * Bits 0-3 are the foreground color while bits 4-7 are the background color.
+ */
+uint8_t Console_GetColorAttributes(void);
 
 // Clear the screen and set the cursor to (0, 0)
-void VGA_ClearScreen(void);
+void Console_ClearScreen(void);
 
 // Scroll the screen up by 1 row
-void VGA_ScrollScreen(void);
+void Console_ScrollScreen(void);
 
 // Print a single character to the screen and advance the cursor
-void VGA_PutChar(const char c);
+void Console_PutChar(const char c);
 
 // Print a string to the screen and advance the cursor
-void VGA_Print(const char * s);
+void Console_Print(const char * s);
 
 // Print a 32-bit integer to the screen
-void VGA_PrintInt(int value);
+void Console_PrintInt(int value);
 
 // Print a 32-bit pointer to the screen in hexadecimal notation
-void VGA_PrintPointer(void *ptr);
+void Console_PrintPointer(void *ptr);
 
-// Printf implementation for VGA output
-void VGA_Printf(const char *restrict fmt, ...);
+// Printf implementation for console output
+void Console_Printf(const char *restrict fmt, ...);
 
-#endif // __VGA_H
+#endif // __CONSOLE_H
