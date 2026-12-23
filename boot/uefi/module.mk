@@ -1,6 +1,7 @@
 # Specify all source files here
 ASM_SRCS := 
 C_SRCS := data.c efi_main.c
+uefi_entry_DEPS := bootloader console_driver
 
 # No need to edit the block below
 # ===============================
@@ -36,7 +37,16 @@ endif
 # Main targets defined here:
 
 # Main UEFI entrypoint for the bootloader
-entrypoint: $(uefi_entry_OBJS)
-	$(CC) $(uefi_entry_OBJS) $(LDFLAGS) -Wl,-dll -shared -Wl,--subsystem,10 -e $(ENTRY_POINT) -o $(uefi_entry_BINARY_DIR)/$(EFI_BIN)
+entrypoint: $(uefi_entry_OBJS) $(uefi_entry_DEPS)
+
+	$(CC) $(uefi_entry_OBJS) $(LDFLAGS) \
+		-Wl,-dll -shared -Wl,--subsystem,10 \
+		-e $(ENTRY_POINT) \
+		-o $(uefi_entry_BINARY_DIR)/$(EFI_BIN) \
+		-Wl,--start-group \
+		$(bootloader_LIB) \
+		$(console_driver_LIB) \
+		$(disk_driver_LIB) \
+		-Wl,--end-group
 
 -include $(ALL_OBJS:.o=.d)

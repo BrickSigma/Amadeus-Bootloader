@@ -1,11 +1,13 @@
 # Specify all source files here
 ASM_SRCS := 
 C_SRCS := 
+disk_DEPS := 
 
 ifeq ($(FIRMWARE),bios)
 C_SRCS += bios/disk.c
+disk_DEPS += bios_interface
 else
-$(warning UEFI VGA driver not implemented yet!)
+C_SRCS += uefi/disk.c
 endif
 
 # No need to edit the block below
@@ -27,7 +29,7 @@ disk_driver_LIB := $(disk_BINARY_DIR)/libdisk_driver.a
 
 INCLUDE_FLAGS += -I$(disk_DIR)
 
-disk_driver: $(disk_OBJS) bios_interface
+disk_driver: $(disk_OBJS) $(disk_DEPS)
 	$(AR) rcs $(disk_driver_LIB) $(disk_OBJS)
 
 -include $(ALL_OBJS:.o=.d)

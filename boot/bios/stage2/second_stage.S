@@ -8,7 +8,8 @@ _start:
     movb %dl, boot_drive_number  // Used to pass to C bootloader
 
     // CX holds the bytes per sector information from the first stage
-    movw %cx, boot_bytes_per_sector
+    movzwl %cx, %ecx
+    movl %ecx, boot_bytes_per_sector
 
     // Disable the blinking cursor as well in text mode
     // First get it's current scan line
@@ -76,7 +77,8 @@ A20_ERROR_MSG: .ascii "Could not enable the A20 line!\r\n"
 // Arguments struct passed to C bootloader function
 BOOTLOADER_ARGS:
     boot_drive_number:      .byte 0
-    boot_bytes_per_sector:  .word 0
+    boot_bytes_per_sector:  .int  0
+    uefi_args:              .int 0      // This doesn't need to be set and should be kept as NULL/0
 
 // Used to hold the return value of the bootloader
 BOOTLOADER_RET_VALUE: .int 0

@@ -1,48 +1,30 @@
-#include <stddef.h>
-#include <stdint.h>
+#include "bootloader.h"
 
-#include "vga.h"
+#include "console.h"
 #include "disk.h"
-#include "bios_interface.h"
-#include "interrupts.h"
-#include "pic.h"
 
-typedef struct __attribute__((packed)) BootloaderArgs
-{
-    uint8_t boot_drive;
-    uint16_t bytes_per_sector;
-} BootloaderArgs;
-
-/**
- * Entrypoint to the bootloader C code
- */
 void bootloader_main(BootloaderArgs *args, void *ret)
 {
     (void)ret;
 
     uint8_t drive_number = args->boot_drive;
 
-    // Initialize the IDT before anything else
-    disable_interrupts();
-    PIC_remap(0x20, 0x28);
-    PIC_disable(); // Disable all PIC interrupts for now
-    idt_init();
-    enable_interrupts();
+    // Initialize the CPU properly
+    Bootloader_InitSystem();
 
-    VGA_ClearScreen();
+    // Initialize the console to enable printing to the screen
+    Console_Init(args);
 
-    const char *PM_MSG = "Protected mode enabled and running in C!\n";
-    VGA_Print(PM_MSG);
-    VGA_Printf("Boot drive number: %p\nBytes per sector: %d\n", (int)args->boot_drive, (int)args->bytes_per_sector);
+    const char *PM_MSG = "bootloader_main running\n";
+    Console_Print(PM_MSG);
+    Console_Printf("Boot drive number: %p\nBytes per sector: %d\n", (int)args->boot_drive, (int)args->bytes_per_sector);
 
-    VGA_Print("Loading LBA 0 and checking if it works...\n");
+    Console_Print("Loading LBA 0 and checking if it works...\n");
 
     int status = load_lba_sector(1, 0, 0x7d00, 0, 0, drive_number);
 
     int value = *(int *)(0x7d000 + 508);
-    VGA_Printf("%p\nStatus: %d\n", value, status);
-
-    VGA_Print("BIOS Call Worked!\n");
+    Console_Printf("%p\nStatus: %d\n", value, status);
 
     return;
 }

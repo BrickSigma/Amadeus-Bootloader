@@ -2,6 +2,15 @@
 ASM_SRCS := 
 C_SRCS := bootloader.c
 
+bootloader_DEPS := console_driver disk_driver
+
+ifeq ($(FIRMWARE),bios)
+C_SRCS += bios/system.c
+bootloader_DEPS += interrupts bios_interface
+else
+C_SRCS += uefi/system.c
+endif
+
 # No need to edit the block below
 # ===============================
 bootloader_DIR := $(patsubst %/,%,$(dir $(lastword $(MAKEFILE_LIST))))
@@ -17,15 +26,13 @@ ALL_OBJS := $(ASM_OBJS) $(C_OBJS)
 
 bootloader_OBJS := $(ALL_OBJS)
 
+INCLUDE_FLAGS += -I$(bootloader_DIR)
+
 bootloader_LIB := $(bootloader_BINARY_DIR)/libbootloader.a
 
 # Main targets defined here:
 
-bootloader: $(bootloader_OBJS) \
-			interrupts \
-			bios_interface \
-			disk_driver \
-			vga_driver
+bootloader: $(bootloader_OBJS) $(bootloader_DEPS)
 	$(AR) rcs $(bootloader_LIB) $(bootloader_OBJS)
 
 -include $(ALL_OBJS:.o=.d)
